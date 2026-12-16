@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+
   pull_request:
     branches:
       - main
@@ -15,9 +16,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Step 1: Checkout source code
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
+      # Step 2: Configure AWS credentials
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -25,10 +28,12 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ap-southeast-2
 
+      # Step 3: Login to Amazon ECR
       - name: Login to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
+      # Step 4: Build and push PHP image
       - name: Build and Push Docker Image
         env:
           ECR_REGISTRY: 749324045905.dkr.ecr.ap-southeast-2.amazonaws.com
@@ -39,3 +44,13 @@ jobs:
           docker tag $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG $ECR_REGISTRY/$ECR_REPOSITORY:latest
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+
+      # Step 5: Build and push MySQL image
+      - name: Build and Push MySQL Image
+        env:
+          ECR_REGISTRY: 749324045905.dkr.ecr.ap-southeast-2.amazonaws.com
+          ECR_REPOSITORY: employee-management-system
+        run: |
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:mysql ./database
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:mysql
+
