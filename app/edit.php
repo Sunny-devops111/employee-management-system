@@ -1,4 +1,6 @@
 <?php
+require_once 'auth.php';
+requireAdmin();
 require_once 'db.php';
 
 if (!isset($_GET['id'])) {
